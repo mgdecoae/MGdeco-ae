@@ -2911,7 +2911,7 @@
     font-style: italic;
     font-family: Georgia, serif;
     font-weight: 400;
-    color: var(--accent);
+    color: #fff;
   }
 
   .hero-beats .lede {
@@ -3299,29 +3299,19 @@
             <p class="eyebrow">Design Studio</p>
             <h1 class="display headline">
               <span class="line">
-                <span class="word">Every</span>
-                <span class="word">place</span>
-                <span class="word">we</span>
-                <span class="word">design</span>
-                <span class="word">is</span>
-                <span class="word">made</span>
-                <span class="word">to</span>
-                <span class="word">be</span>
-                <span class="word">experienced</span>
+                <span class="word">From</span>
+                <span class="word">development</span>
+                <span class="word">potential</span>
               </span>
               <span class="line">
-                <span class="word">—</span>
-                <span class="word">and</span>
                 <span class="word">to</span>
-                <span class="word">make</span>
-                <span class="word">leaving</span>
-                <span class="word italic">difficult.</span>
+                <span class="word">places</span>
+                <span class="word">that</span>
+                <span class="word italic">perform.</span>
               </span>
             </h1>
             <p class="lede">
-              We design places to be felt, not just seen — beautiful to the eye, rigorous to build,
-              and quietly precise in every detail. Trusted by the clients who commission them, the
-              developers who deliver them, and the consultants who build alongside us.
+              We bring together development strategy, architecture, interior design and urban thinking to create places that deliver commercial, functional and lasting value.
             </p>
           </div>
 
@@ -3357,10 +3347,10 @@
                 <span class="word">that</span>
                 <span class="word">works</span>
                 <span class="word">on</span>
-                <span class="word">the</span>
-                <span class="word">page,</span>
               </span>
               <span class="line">
+                <span class="word">the</span>
+                <span class="word">page,</span>
                 <span class="word">and</span>
                 <span class="word">even</span>
                 <span class="word">better</span>
@@ -4690,7 +4680,18 @@
 
   /* =========================================================
      2. REVEAL ON SCROLL
+     The opening home hero remains immediate. Subsequent page
+     sections and the home-page content below the hero reveal as
+     they enter the viewport.
      ========================================================= */
+  document.querySelectorAll(
+    '.fullscreen-projects, ' +
+    '.view:not([data-view="home"]) > .view-header, ' +
+    '.view:not([data-view="home"]) > .view-body, ' +
+    '.view:not([data-view="home"]) .idv > .idv__hero, ' +
+    '.view:not([data-view="home"]) .idv > .idv__content'
+  ).forEach((el) => el.classList.add('reveal'));
+
   const io = new IntersectionObserver(
     (entries) => {
       entries.forEach((e) => {
