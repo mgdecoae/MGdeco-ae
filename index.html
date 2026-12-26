@@ -373,6 +373,37 @@
     outline-offset: 3px;
   }
 
+  .hero__scroll-down {
+    position: absolute;
+    right: var(--gutter);
+    bottom: clamp(1.25rem, 3vw, 2rem);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: clamp(56px, 6vw, 72px);
+    height: clamp(56px, 6vw, 72px);
+    border: 1px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .hero__scroll-down svg {
+    width: 42%;
+    height: 42%;
+    display: block;
+  }
+
+  .hero__scroll-down:hover,
+  .hero__scroll-down:focus-visible {
+    background: #fff;
+    color: #b45309;
+    outline: none;
+  }
+
   .hero__inner {
     position: relative;
     padding-block: calc(var(--header-h) + clamp(2rem, 5vw, 4rem)) clamp(3rem, 7vw, 5rem);
@@ -529,46 +560,7 @@
     .intro__services       { grid-row: 4; }
   }
 
-  /* =========================================================
-     SCROLL ACCORDION — OUR SERVICES
-     ========================================================= */
-  .services {
-    position: relative;
-  }
-
-  .services li {
-    position: relative;
-    background: var(--paper);
-    border-bottom: none;
-    transition: box-shadow 0.6s var(--ease);
-  }
-
-  .services li + li { border-top: 1px solid var(--line); }
-  .services li:last-child { border-bottom: 1px solid var(--line); }
-
-  .services li.is-open {
-    box-shadow: 0 16px 26px -22px rgba(20, 17, 15, 0.55);
-  }
-
-  .services li:last-child,
-  .services li:last-child.is-open {
-    box-shadow: none;
-  }
-
-  .services li .service__desc {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 0.75s var(--ease-out),
-      opacity 0.5s var(--ease-out);
-  }
-
-  .services li .service__desc > div {
-    overflow: hidden;
-    min-height: 0;
-  }
-
+  /* ---------- Our services (static, always expanded) ---------- */
   .services li .service__desc p {
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 0.95rem;
@@ -578,8 +570,6 @@
     max-width: 46ch;
     padding: 0 3rem 0 0;
     margin-bottom: 0.9rem;
-    transform: translateY(10px);
-    transition: transform 0.75s var(--ease-out);
   }
 
   .services li .service__desc .service__more {
@@ -596,9 +586,7 @@
     margin: 0 0 0.4rem 0;
     cursor: pointer;
     background: none;
-    transform: translateY(10px);
     transition:
-      transform 0.75s var(--ease-out),
       gap 0.3s var(--ease),
       color 0.3s var(--ease);
   }
@@ -615,21 +603,6 @@
     height: 0.9em;
   }
 
-  .services li.is-open .service__desc {
-    grid-template-rows: 1fr;
-    opacity: 1;
-  }
-
-  .services li.is-open .service__desc p,
-  .services li.is-open .service__desc .service__more {
-    transform: none;
-  }
-
-  .services li.is-open > a .arrow {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
   @media (max-width: 760px) {
     .services li .service__desc p {
       font-size: 0.9rem;
@@ -639,18 +612,6 @@
     .services li .service__desc .service__more {
       font-size: 0.68rem;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .services li {
-      box-shadow: none;
-    }
-    .services li .service__desc {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-    .services li .service__desc p,
-    .services li .service__desc .service__more { transform: none; }
   }
 
   /* ---------- Project grid + CURSOR SPOTLIGHT ---------- */
@@ -3282,6 +3243,11 @@
       <div class="hero__placeholder" aria-hidden="true"></div>
       <div class="hero__slides" id="heroSlides" style="view-transition-name: hero-media;" aria-hidden="true"></div>
       <div class="hero__dots" id="heroDots" role="tablist" aria-label="Hero image selector"></div>
+      <a class="hero__scroll-down" href="#studio" aria-label="Scroll down">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M4 8l8 8 8-8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
 
       <div class="wrap hero__inner">
         <img class="hero__brand"
@@ -4704,64 +4670,6 @@
     { threshold: 0.15, rootMargin: '0px 0px -60px 0px' }
   );
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-  /* =========================================================
-     2b. SCROLL ACCORDION — OUR SERVICES
-     ========================================================= */
-  (function initServicesAccordion() {
-    const lists = Array.from(document.querySelectorAll('.services'));
-    if (!lists.length) return;
-
-    const EXPAND_RATIO   = .85;
-    const COLLAPSE_RATIO = 0.08;
-
-    lists.forEach((list) => {
-      const items = Array.from(list.children);
-      if (!items.length) return;
-
-      if (reduceMotion) {
-        items.forEach((li) => li.classList.add('is-open'));
-        return;
-      }
-
-      let ticking = false;
-
-      function updateActive() {
-        const vh = window.innerHeight || 1;
-        const expandLine   = vh * EXPAND_RATIO;
-        const collapseLine = vh * COLLAPSE_RATIO;
-
-        items.forEach((li) => {
-          if (!li.offsetParent) {
-            li.classList.remove('is-open');
-            return;
-          }
-
-          const top = li.getBoundingClientRect().top;
-          const shouldBeOpen = top <= expandLine && top > collapseLine;
-          li.classList.toggle('is-open', shouldBeOpen);
-        });
-      }
-
-      function onScroll() {
-        if (!ticking) {
-          requestAnimationFrame(() => {
-            updateActive();
-            ticking = false;
-          });
-          ticking = true;
-        }
-      }
-
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', updateActive, { passive: true });
-      window.addEventListener('mg:viewchange', () => {
-        requestAnimationFrame(updateActive);
-      });
-
-      updateActive();
-    });
-  })();
 
   /* =========================================================
      3. HERO SLIDER
